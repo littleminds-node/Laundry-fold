@@ -1,0 +1,783 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreshFold Laundry</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef6fb;
+  color: #243746;
+}
+
+header {
+  background: #176b91;
+  color: white;
+  text-align: center;
+  padding: 22px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+header p {
+  margin-bottom: 0;
+}
+
+nav {
+  background: #d7edf7;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+}
+
+nav button, .main-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 11px 16px;
+  background: #176b91;
+  color: white;
+}
+
+nav button.active {
+  background: #e49a32;
+}
+
+.page {
+  display: none;
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px;
+}
+
+.page.active {
+  display: block;
+}
+
+h2 {
+  color: #176b91;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.panel, .order-card, .stat, .service-card {
+  background: white;
+  padding: 17px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #00000010;
+  margin-bottom: 14px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #c8dce8;
+  border-radius: 7px;
+  margin: 6px 0 12px;
+  background: white;
+  font: inherit;
+}
+
+label {
+  font-weight: bold;
+  display: block;
+  margin-top: 8px;
+}
+
+.main-btn {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.green {
+  background: #248451;
+}
+
+.orange {
+  background: #db922b;
+}
+
+.red {
+  background: #bd4242;
+}
+
+.light {
+  background: #e4f2f8;
+  color: #176b91;
+}
+
+.order-card {
+  border-left: 5px solid #e49a32;
+}
+
+.order-card h3 {
+  margin-top: 0;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+  gap: 12px;
+}
+
+.service-card {
+  text-align: center;
+}
+
+.service-card .emoji {
+  font-size: 38px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+  gap: 12px;
+}
+
+.stat strong {
+  font-size: 25px;
+  color: #176b91;
+}
+
+.stat p {
+  margin-top: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.small-btn {
+  border: none;
+  background: #e4f2f8;
+  color: #176b91;
+  padding: 7px 10px;
+  border-radius: 6px;
+  margin: 3px;
+}
+
+.cart-line {
+  padding: 9px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.total {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+#receipt {
+  background: white;
+  max-width: 400px;
+  margin: 20px auto;
+  padding: 22px;
+  color: black;
+}
+
+#receipt h2 {
+  text-align: center;
+}
+
+hr {
+  border: 0;
+  border-top: 1px dashed #aaa;
+}
+
+@media(max-width:700px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #receipt, #receipt * {
+    visibility: visible;
+  }
+
+  #receipt {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    box-shadow: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🧺 FreshFold Laundry</h1>
+  <p>Fresh Clothes, Happy Days!</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showPage('newOrder',this)">New Order</button>
+  <button onclick="showPage('orders',this)">Orders</button>
+  <button onclick="showPage('tracking',this)">Tracking</button>
+  <button onclick="showPage('customers',this)">Customers</button>
+  <button onclick="showPage('staff',this)">Staff</button>
+  <button onclick="showPage('sales',this)">Sales</button>
+  <button onclick="showPage('admin',this)">Admin</button>
+</nav>
+
+<!-- NEW ORDER -->
+<section id="newOrder" class="page active">
+  <h2>🧺 Create Laundry Order</h2>
+
+  <div class="layout">
+
+    <div class="panel">
+      <h3>Customer Information</h3>
+
+      <label>Customer Name</label>
+      <input id="customer" placeholder="Enter customer name">
+
+      <label>Phone Number</label>
+      <input id="phone" placeholder="Enter phone number">
+
+      <label>Order Type</label>
+      <select id="orderType">
+        <option>Walk-in</option>
+        <option>Pickup</option>
+        <option>Delivery</option>
+      </select>
+
+      <label>Pickup / Delivery Address</label>
+      <textarea id="address" placeholder="Enter address if required"></textarea>
+
+      <label>Expected Collection Date</label>
+      <input type="date" id="collectionDate">
+
+      <label>Staff Member</label>
+      <input id="staffName" placeholder="Staff member name">
+
+      <hr>
+
+      <h3>Choose Services</h3>
+      <div id="services" class="service-grid"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Order Details</h3>
+
+      <label>Selected Service</label>
+      <select id="selectedService" onchange="updatePrice()"></select>
+
+      <label>Quantity</label>
+      <input type="number" id="quantity" min="1" value="1" oninput="updatePrice()">
+
+      <label>Quantity Type</label>
+      <select id="quantityType" onchange="updatePrice()">
+        <option value="kg">Kilograms (kg)</option>
+        <option value="pieces">Clothes (pieces)</option>
+      </select>
+
+      <label>Extra Service</label>
+      <select id="extra" onchange="updatePrice()">
+        <option value="0">No extra service</option>
+        <option value="5">Express service (+AED 5)</option>
+        <option value="3">Special packaging (+AED 3)</option>
+      </select>
+
+      <label>Special Instructions</label>
+      <textarea id="instructions" placeholder="Example: Handle carefully"></textarea>
+
+      <label>Discount (%)</label>
+      <input type="number" id="discount" value="0" min="0" max="100" oninput="updatePrice()">
+
+      <label>Payment Method</label>
+      <select id="payment">
+        <option>Cash</option>
+        <option>Card (Demo)</option>
+        <option>Other</option>
+      </select>
+
+      <label>Amount Received</label>
+      <input type="number" id="received" placeholder="Amount received" oninput="updatePrice()">
+
+      <div id="priceDetails"></div>
+
+      <button class="main-btn green" onclick="createOrder()">
+        Create Order
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ORDERS -->
+<section id="orders" class="page">
+  <h2>📋 All Laundry Orders</h2>
+  <input id="orderSearch" placeholder="Search order number or customer..." oninput="renderOrders()">
+  <div id="allOrders"></div>
+</section>
+
+<!-- TRACKING -->
+<section id="tracking" class="page">
+  <h2>🚚 Track Laundry Orders</h2>
+  <input id="trackSearch" placeholder="Enter order number..." oninput="renderTracking()">
+  <div id="trackingResults"></div>
+</section>
+
+<!-- CUSTOMERS -->
+<section id="customers" class="page">
+  <h2>👥 Customer Records</h2>
+  <div id="customerList"></div>
+</section>
+
+<!-- STAFF -->
+<section id="staff" class="page">
+  <h2>👩‍🔧 Staff Dashboard</h2>
+  <div id="staffOrders"></div>
+</section>
+
+<!-- SALES -->
+<section id="sales" class="page">
+  <h2>📊 Sales Dashboard</h2>
+
+  <div class="stats">
+    <div class="stat">
+      <p>Total Orders</p>
+      <strong id="totalOrders">0</strong>
+    </div>
+
+    <div class="stat">
+      <p>Total Revenue</p>
+      <strong id="revenue">AED 0.00</strong>
+    </div>
+
+    <div class="stat">
+      <p>Delivered Orders</p>
+      <strong id="delivered">0</strong>
+    </div>
+
+    <div class="stat">
+      <p>Pending Orders</p>
+      <strong id="pending">0</strong>
+    </div>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" class="page">
+  <h2>⚙️ Admin Panel</h2>
+
+  <div class="panel">
+    <h3>Add a Laundry Service</h3>
+
+    <label>Service Name</label>
+    <input id="serviceName" placeholder="Example: Shoe Cleaning">
+
+    <label>Price per kg or piece (AED)</label>
+    <input id="servicePrice" type="number" min="0" placeholder="Enter price">
+
+    <label>Charge Type</label>
+    <select id="serviceType">
+      <option value="kg">Per Kilogram</option>
+      <option value="pieces">Per Piece</option>
+    </select>
+
+    <label>Emoji</label>
+    <input id="serviceEmoji" placeholder="Example: 👟">
+
+    <button class="main-btn" onclick="addService()">Add Service</button>
+  </div>
+
+  <h3>Manage Services</h3>
+  <div id="manageServices"></div>
+</section>
+
+<!-- RECEIPT -->
+<div id="receipt" class="hidden"></div>
+
+<script>
+const defaultServices = [
+  {id:1,name:"Regular Washing",price:8,type:"kg",emoji:"🫧"},
+  {id:2,name:"Wash and Iron",price:12,type:"kg",emoji:"👕"},
+  {id:3,name:"Dry Cleaning",price:18,type:"pieces",emoji:"🧥"},
+  {id:4,name:"Ironing Only",price:5,type:"pieces",emoji:"♨️"},
+  {id:5,name:"Folding Only",price:5,type:"kg",emoji:"🧺"},
+  {id:6,name:"Blanket Cleaning",price:20,type:"pieces",emoji:"🛏️"},
+  {id:7,name:"Shoe Cleaning",price:15,type:"pieces",emoji:"👟"}
+];
+
+let services = JSON.parse(localStorage.getItem("ffServices")) || defaultServices;
+let orders = JSON.parse(localStorage.getItem("ffOrders")) || [];
+let nextOrder = Math.max(0,...orders.map(o=>o.id))+1;
+
+function save() {
+  localStorage.setItem("ffServices",JSON.stringify(services));
+  localStorage.setItem("ffOrders",JSON.stringify(orders));
+}
+
+function money(value) {
+  return "AED " + Number(value).toFixed(2);
+}
+
+function showPage(page,button) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+
+  refresh();
+}
+
+function renderServices() {
+  document.getElementById("services").innerHTML =
+    services.map(s=>`
+      <div class="service-card">
+        <div class="emoji">${s.emoji}</div>
+        <strong>${s.name}</strong>
+        <p>${money(s.price)} / ${s.type==="kg"?"kg":"piece"}</p>
+      </div>
+    `).join("");
+
+  document.getElementById("selectedService").innerHTML =
+    services.map(s=>`
+      <option value="${s.id}">${s.name}</option>
+    `).join("");
+
+  renderAdmin();
+  updatePrice();
+}
+
+function updatePrice() {
+  let id=Number(document.getElementById("selectedService").value);
+  let service=services.find(s=>s.id===id);
+
+  if(!service) {
+    document.getElementById("priceDetails").innerHTML="No services available.";
+    return;
+  }
+
+  let quantity=Math.max(0,Number(document.getElementById("quantity").value)||0);
+  let extra=Number(document.getElementById("extra").value)||0;
+  let discount=Math.max(0,Math.min(100,Number(document.getElementById("discount").value)||0));
+
+  let subtotal=service.price*quantity+extra;
+  let discountAmount=subtotal*discount/100;
+  let afterDiscount=subtotal-discountAmount;
+  let vat=afterDiscount*0.05;
+  let total=afterDiscount+vat;
+  let received=Number(document.getElementById("received").value)||0;
+
+  document.getElementById("priceDetails").innerHTML=`
+    <hr>
+    <p>Service: ${money(service.price)} × ${quantity}</p>
+    <p>Extra: ${money(extra)}</p>
+    <p>Subtotal: ${money(subtotal)}</p>
+    <p>Discount: -${money(discountAmount)}</p>
+    <p>VAT (5%): ${money(vat)}</p>
+    <div class="total">Total: ${money(total)}</div>
+    <p>Change: ${money(Math.max(0,received-total))}</p>
+  `;
+}
+
+function createOrder() {
+  let customer=document.getElementById("customer").value.trim();
+  let phone=document.getElementById("phone").value.trim();
+
+  let id=Number(document.getElementById("selectedService").value);
+  let service=services.find(s=>s.id===id);
+
+  if(!customer || !phone) {
+    alert("Please enter the customer name and phone number.");
+    return;
+  }
+
+  if(!service) {
+    alert("Please add a laundry service first.");
+    return;
+  }
+
+  let quantity=Number(document.getElementById("quantity").value);
+
+  if(!Number.isFinite(quantity) || quantity<=0) {
+    alert("Please enter a valid quantity.");
+    return;
+  }
+
+  let extra=Number(document.getElementById("extra").value)||0;
+  let discount=Math.max(0,Math.min(100,Number(document.getElementById("discount").value)||0));
+  let subtotal=service.price*quantity+extra;
+  let discountAmount=subtotal*discount/100;
+  let vat=(subtotal-discountAmount)*0.05;
+  let total=subtotal-discountAmount+vat;
+
+  let payment=document.getElementById("payment").value;
+  let received=Number(document.getElementById("received").value)||0;
+
+  if(payment==="Cash" && received<total) {
+    alert("The amount received is less than the total.");
+    return;
+  }
+
+  let order={
+    id:nextOrder++,
+    customer:customer,
+    phone:phone,
+    address:document.getElementById("address").value,
+    type:document.getElementById("orderType").value,
+    date:new Date().toLocaleString(),
+    collectionDate:document.getElementById("collectionDate").value,
+    staff:document.getElementById("staffName").value || "Not assigned",
+    service:service.name,
+    quantity:quantity,
+    quantityType:service.type,
+    extra:extra,
+    instructions:document.getElementById("instructions").value,
+    subtotal:subtotal,
+    discount:discountAmount,
+    vat:vat,
+    total:total,
+    payment:payment,
+    received:received,
+    status:"Received"
+  };
+
+  orders.unshift(order);
+  save();
+  makeReceipt(order);
+
+  document.getElementById("customer").value="";
+  document.getElementById("phone").value="";
+  document.getElementById("address").value="";
+  document.getElementById("instructions").value="";
+  document.getElementById("received").value="";
+  document.getElementById("quantity").value=1;
+  document.getElementById("discount").value=0;
+
+  refresh();
+  alert("Laundry order #" + order.id + " created!");
+}
+
+function makeReceipt(o) {
+  let receipt=document.getElementById("receipt");
+  receipt.classList.remove("hidden");
+
+  receipt.innerHTML=`
+    <h2>🧺 FreshFold Laundry</h2>
+    <p style="text-align:center">Thank you for choosing us!</p>
+    <hr>
+    <p>Order Number: #${o.id}</p>
+    <p>Date: ${o.date}</p>
+    <p>Customer: ${o.customer}</p>
+    <p>Phone: ${o.phone}</p>
+    <p>Order Type: ${o.type}</p>
+    <p>Service: ${o.service}</p>
+    <p>Quantity: ${o.quantity} ${o.quantityType}</p>
+    <p>Collection Date: ${o.collectionDate || "Not set"}</p>
+    <p>Instructions: ${o.instructions || "None"}</p>
+    <hr>
+    <p>Subtotal: ${money(o.subtotal)}</p>
+    <p>Discount: ${money(o.discount)}</p>
+    <p>VAT: ${money(o.vat)}</p>
+    <h3>Total: ${money(o.total)}</h3>
+    <p>Payment: ${o.payment}</p>
+    ${o.payment==="Cash" ? `<p>Change: ${money(o.received-o.total)}</p>` : ""}
+    <hr>
+    <p style="text-align:center">Fresh Clothes, Happy Days!</p>
+    <button class="main-btn" onclick="window.print()">Print Receipt</button>
+  `;
+
+  receipt.scrollIntoView({behavior:"smooth"});
+}
+
+function renderOrders() {
+  let search=(document.getElementById("orderSearch")?.value||"").toLowerCase();
+
+  let filtered=orders.filter(o=>
+    String(o.id).includes(search) ||
+    o.customer.toLowerCase().includes(search) ||
+    o.phone.includes(search)
+  );
+
+  document.getElementById("allOrders").innerHTML=
+    filtered.map(o=>`
+      <div class="order-card">
+        <h3>Order #${o.id} — ${o.status}</h3>
+        <p><strong>${o.customer}</strong> • ${o.phone}</p>
+        <p>${o.service} • ${o.quantity} ${o.quantityType}</p>
+        <p>${money(o.total)} • ${o.type}</p>
+        <p>Staff: ${o.staff}</p>
+        <button class="small-btn" onclick="makeReceipt(orders.find(x=>x.id===${o.id}))">Receipt</button>
+        <button class="small-btn" onclick="updateStatus(${o.id})">Update Status</button>
+      </div>
+    `).join("") || "<p>No orders found.</p>";
+}
+
+function updateStatus(id) {
+  let order=orders.find(o=>o.id===id);
+  if(!order) return;
+
+  let stages=["Received","Washing","Ironing","Ready","Delivered"];
+  let current=stages.indexOf(order.status);
+  order.status=stages[(current+1)%stages.length];
+
+  save();
+  refresh();
+}
+
+function renderTracking() {
+  let search=document.getElementById("trackSearch").value.trim();
+
+  let found=orders.filter(o=>
+    search && String(o.id).includes(search)
+  );
+
+  document.getElementById("trackingResults").innerHTML=
+    found.map(o=>`
+      <div class="order-card">
+        <h3>Order #${o.id}</h3>
+        <p>Customer: ${o.customer}</p>
+        <h3>Current Status: ${o.status}</h3>
+        <p>${o.service}</p>
+        <p>Expected collection: ${o.collectionDate || "Not set"}</p>
+      </div>
+    `).join("") || (search ? "<p>No matching order found.</p>" : "<p>Enter an order number to track.</p>");
+}
+
+function renderCustomers() {
+  let customers={};
+
+  orders.forEach(o=>{
+    let key=o.phone;
+    if(!customers[key]) {
+      customers[key]={
+        name:o.customer,
+        phone:o.phone,
+        orders:0,
+        total:0
+      };
+    }
+
+    customers[key].orders++;
+    customers[key].total+=o.total;
+  });
+
+  document.getElementById("customerList").innerHTML=
+    Object.values(customers).map(c=>`
+      <div class="order-card">
+        <h3>${c.name}</h3>
+        <p>Phone: ${c.phone}</p>
+        <p>Total Orders: ${c.orders}</p>
+        <strong>Total Spent: ${money(c.total)}</strong>
+      </div>
+    `).join("") || "<p>No customers yet.</p>";
+}
+
+function renderStaff() {
+  document.getElementById("staffOrders").innerHTML=
+    orders.filter(o=>o.status!=="Delivered").map(o=>`
+      <div class="order-card">
+        <h3>Order #${o.id}</h3>
+        <p>Customer: ${o.customer}</p>
+        <p>Assigned Staff: ${o.staff}</p>
+        <p>Service: ${o.service}</p>
+        <p>Status: <strong>${o.status}</strong></p>
+        <button class="main-btn orange" onclick="updateStatus(${o.id})">
+          Move to Next Stage
+        </button>
+      </div>
+    `).join("") || "<p>No active work.</p>";
+}
+
+function renderSales() {
+  let total=orders.reduce((sum,o)=>sum+o.total,0);
+
+  document.getElementById("totalOrders").textContent=orders.length;
+  document.getElementById("revenue").textContent=money(total);
+  document.getElementById("delivered").textContent=
+    orders.filter(o=>o.status==="Delivered").length;
+  document.getElementById("pending").textContent=
+    orders.filter(o=>o.status!=="Delivered").length;
+}
+
+function addService() {
+  let name=document.getElementById("serviceName").value.trim();
+  let price=Number(document.getElementById("servicePrice").value);
+  let type=document.getElementById("serviceType").value;
+  let emoji=document.getElementById("serviceEmoji").value || "🧺";
+
+  if(!name || !Number.isFinite(price) || price<0) {
+    alert("Please enter a service name and valid price.");
+    return;
+  }
+
+  services.push({
+    id:Date.now(),
+    name:name,
+    price:price,
+    type:type,
+    emoji:emoji
+  });
+
+  save();
+  document.getElementById("serviceName").value="";
+  document.getElementById("servicePrice").value="";
+  document.getElementById("serviceEmoji").value="";
+  refresh();
+  alert("New service added!");
+}
+
+function deleteService(id) {
+  if(!confirm("Delete this service?")) return;
+  services=services.filter(s=>s.id!==id);
+  save();
+  refresh();
+}
+
+function renderAdmin() {
+  document.getElementById("manageServices").innerHTML=
+    services.map(s=>`
+      <div class="cart-line">
+        ${s.emoji} <strong>${s.name}</strong>
+        — ${money(s.price)} per ${s.type}
+        <button class="small-btn" onclick="deleteService(${s.id})">Delete</button>
+      </div>
+    `).join("") || "<p>No services available.</p>";
+}
+
+function refresh() {
+  renderServices();
+  renderOrders();
+  renderTracking();
+  renderCustomers();
+  renderStaff();
+  renderSales();
+  renderAdmin();
+}
+
+refresh();
+</script>
+
+</body>
+</html>
